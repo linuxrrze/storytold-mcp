@@ -48,11 +48,13 @@ jobs:
           # pkg=version pairs and keep the last per package. No early exit
           # anywhere in the pipe (SIGPIPE under pipefail). artcraft-launcher
           # is the GUI-only installer, not an MCP app; craft-anything is
-          # excluded for now (unconfined, starts coding agents) -- keep in
-          # sync with the Dockerfile's fallback list.
+          # excluded for now (unconfined, starts coding agents); the
+          # <app>-nightly twins are development builds whose index entries
+          # point at rotated-away (404) release assets -- keep in sync with
+          # the Dockerfile's fallback list.
           PINS=$(awk '/^Package:/ { p=$2 } /^Version:/ { print p "=" $2 }' /tmp/Packages \
             | sort -V \
-            | awk -F= '$1 != "artcraft-launcher" && $1 != "craft-anything" { v[$1]=$2 } END { for (k in v) print k "=" v[k] }' \
+            | awk -F= '$1 != "artcraft-launcher" && $1 != "craft-anything" && $1 !~ /-nightly$/ { v[$1]=$2 } END { for (k in v) print k "=" v[k] }' \
             | sort | tr '\n' ' ' | sed 's/ $//')
 
           if [ -z "$PINS" ]; then

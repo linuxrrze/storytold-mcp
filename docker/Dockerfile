@@ -32,8 +32,9 @@ apt update
 PINS="$STORYTOLD_PINS"
 if [ -z "$PINS" ]; then
 	# Every app in the repo; artcraft-launcher is a GUI-only installer,
-	# craft-anything is excluded for now (same list as the workflow's).
-	PINS=$(awk '/^Package:/ && $2 != "artcraft-launcher" && $2 != "craft-anything" { print $2 }' \
+	# craft-anything is excluded for now, <app>-nightly dev builds too
+	# (same list as the workflow's).
+	PINS=$(awk '/^Package:/ && $2 != "artcraft-launcher" && $2 != "craft-anything" && $2 !~ /-nightly$/ { print $2 }' \
 		/var/lib/apt/lists/*getartcraft.com_apt_*_Packages | sort -u)
 fi
 # Headless MCP needs no display, but the apps link the X11/Wayland/Vulkan
